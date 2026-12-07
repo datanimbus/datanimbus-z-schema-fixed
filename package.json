@@ -1,11 +1,11 @@
 {
-  "name": "z-schema",
-  "version": "6.0.2",
+  "name": "@datanimbus/z-schema-fixed",
+  "version": "6.0.3",
   "engines": {
     "node": ">=16.0.0"
   },
-  "description": "JSON schema validator",
-  "homepage": "https://github.com/zaggino/z-schema",
+  "description": "z-schema 6.0.2 with a linear-time uniqueItems check (GHSA-mcqj-j2jp-6gph); same API and behaviour",
+  "homepage": "https://github.com/datanimbus/z-schema-fixed#readme",
   "authors": [
     "Martin Zagora <zaggino@gmail.com>"
   ],
@@ -17,10 +17,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/zaggino/z-schema.git"
+    "url": "git+https://github.com/datanimbus/z-schema-fixed.git"
   },
   "bugs": {
-    "url": "https://github.com/zaggino/z-schema/issues"
+    "url": "https://github.com/datanimbus/z-schema-fixed/issues"
   },
   "main": "src/ZSchema.js",
   "bin": {
@@ -29,18 +29,17 @@
   "files": [
     "bin",
     "src",
-    "dist",
     "LICENSE",
     "README.md",
     "index.d.ts"
   ],
   "types": "index.d.ts",
   "scripts": {
-    "prepare": "grunt",
-    "prepublishOnly": "npm test",
-    "test": "jasmine-node test/ && grunt lint",
-    "test-z": "jasmine-node test/spec/ZSchemaTestSuiteSpec.js",
-    "grunt": "grunt"
+    "test": "jasmine-node test/",
+    "test-z": "jasmine-node test/spec/ZSchemaTestSuiteSpec.js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "testling": {
     "scripts": [

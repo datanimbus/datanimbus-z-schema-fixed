@@ -1,3 +1,21 @@
+# @datanimbus/z-schema-fixed
+
+[z-schema](https://github.com/zaggino/z-schema) 6.0.2 with one change: the `uniqueItems` check runs in linear time.
+
+In z-schema before 12.7.0 (GHSA-mcqj-j2jp-6gph, Sonatype sonatype-2026-012953), `uniqueItems` compared every pair of items when an array held
+objects or arrays, so a request of a few hundred kilobytes could block the event loop for seconds. This package groups the items by a canonical
+key first and compares only items with the same key. Validation results, error codes and the reported indexes are the same as in 6.0.2.
+Everything else is copied unchanged from the upstream tag `v6.0.2`; the first commit of this repository is that tag.
+
+- Use it in place of `z-schema` through an npm override: `"z-schema": "npm:@datanimbus/z-schema-fixed@6.0.3"`.
+- The browser bundles (`dist/`) are not published.
+- Tests: `npm install` and `npm test` (the 441 upstream tests plus `test/spec/UniqueItemsSpec.js`).
+- Upstream z-schema 12.7.0 and later fix the same issue but are a rewrite with a different API (`ZSchema.create()`, a newer default JSON Schema draft).
+
+The original README follows.
+
+---
+
 # z-schema validator
 
 [![npm version](https://badge.fury.io/js/z-schema.svg)](http://badge.fury.io/js/z-schema)
