@@ -5,7 +5,7 @@
     "node": ">=16.0.0"
   },
   "description": "z-schema 6.0.2 with a linear-time uniqueItems check (GHSA-mcqj-j2jp-6gph); same API and behaviour",
-  "homepage": "https://github.com/datanimbus/z-schema-fixed#readme",
+  "homepage": "https://github.com/datanimbus/datanimbus-z-schema-fixed#readme",
   "authors": [
     "Martin Zagora <zaggino@gmail.com>"
   ],
@@ -17,10 +17,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/datanimbus/z-schema-fixed.git"
+    "url": "git+https://github.com/datanimbus/datanimbus-z-schema-fixed.git"
   },
   "bugs": {
-    "url": "https://github.com/datanimbus/z-schema-fixed/issues"
+    "url": "https://github.com/datanimbus/datanimbus-z-schema-fixed/issues"
   },
   "main": "src/ZSchema.js",
   "bin": {
