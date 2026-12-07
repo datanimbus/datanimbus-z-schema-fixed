@@ -143,6 +143,50 @@ exports.areEqual = function areEqual(json1, json2, options) {
  * @returns {boolean}
  */
 exports.isUniqueArray = function (arr, indexes) {
+    var i, j, l = arr.length, key, list, keys, groups;
+
+    // @datanimbus/z-schema-fixed: the original compared every pair of items, so the time grew with the square of the
+    // array size (GHSA-mcqj-j2jp-6gph). Items are grouped by a canonical key first and only items with the same key are
+    // compared with areEqual, so the result - including the pair of indexes that is reported - is the same as before.
+    keys = new Array(l);
+    groups = new Map();
+    for (i = 0; i < l; i++) {
+        key = canonicalKey(arr[i]);
+        if (key === null) {
+            return isUniqueArrayPairwise(arr, indexes); // a value that cannot be keyed (e.g. a function): original algorithm
+        }
+        keys[i] = key;
+        list = groups.get(key);
+        if (list) {
+            list.push(i);
+        } else {
+            groups.set(key, [i]);
+        }
+    }
+    for (i = 0; i < l; i++) {
+        list = groups.get(keys[i]);
+        if (list.length < 2) {
+            continue;
+        }
+        for (j = 0; j < list.length; j++) {
+            if (list[j] > i && exports.areEqual(arr[i], arr[list[j]])) {
+                if (indexes) { indexes.push(i, list[j]); }
+                return false;
+            }
+        }
+    }
+    return true;
+};
+
+/**
+ * The original algorithm: compares every pair of items.
+ *
+ * @param {*[]} arr
+ * @param {number[]} [indexes]
+ *
+ * @returns {boolean}
+ */
+var isUniqueArrayPairwise = function (arr, indexes) {
     var i, j, l = arr.length;
     for (i = 0; i < l; i++) {
         for (j = i + 1; j < l; j++) {
@@ -153,6 +197,72 @@ exports.isUniqueArray = function (arr, indexes) {
         }
     }
     return true;
+};
+
+/**
+ * A string that is the same for any two values that areEqual() reports as equal (it may also be the same for values
+ * that are not equal, e.g. NaN, so callers must confirm with areEqual). Returns null for a value it cannot key: a function,
+ * a symbol, a bigint, or a structure that contains itself (z-schema's compiled schemas do). It does not recurse, so
+ * deeply nested values cannot overflow the stack.
+ *
+ * @param {*} root
+ *
+ * @returns {string|null}
+ */
+var canonicalKey = function (root) {
+    var out = [], stack = [], path = new Set(), v = root, to, frame, n;
+    for (;;) {
+        to = typeof v;
+        if (v === null) {
+            out.push("n");
+        } else if (to === "string") {
+            out.push("s" + JSON.stringify(v));
+        } else if (to === "number") {
+            out.push("d" + String(v)); // 0 and -0 both give "0", as areEqual treats them as equal
+        } else if (to === "boolean") {
+            out.push(v ? "t" : "f");
+        } else if (to === "undefined") {
+            out.push("u");
+        } else if (to !== "object") {
+            return null;
+        } else {
+            if (path.has(v)) {
+                return null; // the value contains itself
+            }
+            path.add(v);
+            if (Array.isArray(v)) {
+                out.push("[");
+                stack.push({ value: v, keys: null, index: 0 });
+            } else {
+                out.push("{");
+                stack.push({ value: v, keys: sortedKeys(v), index: 0 });
+            }
+        }
+        // move on to the next value, closing the arrays and objects that are finished
+        for (;;) {
+            if (stack.length === 0) {
+                return out.join("");
+            }
+            frame = stack[stack.length - 1];
+            n = frame.keys ? frame.keys.length : frame.value.length;
+            if (frame.index < n) {
+                if (frame.index > 0) {
+                    out.push(",");
+                }
+                if (frame.keys) {
+                    out.push(JSON.stringify(frame.keys[frame.index]) + ":");
+                    v = frame.value[frame.keys[frame.index]];
+                } else {
+                    v = frame.value[frame.index];
+                }
+                frame.index++;
+                break;
+            }
+            out.push(frame.keys ? "}" : "]");
+            path.delete(frame.value);
+            stack.pop();
+        }
+    }
 };
 
 /**
