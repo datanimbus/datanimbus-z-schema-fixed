@@ -136,49 +136,6 @@ exports.areEqual = function areEqual(json1, json2, options) {
 };
 
 /**
- *
- * @param {*[]} arr
- * @param {number[]} [indexes]
- *
- * @returns {boolean}
- */
-exports.isUniqueArray = function (arr, indexes) {
-    var i, j, l = arr.length, key, list, keys, groups;
-
-    // @datanimbus/z-schema-fixed: the original compared every pair of items, so the time grew with the square of the
-    // array size (GHSA-mcqj-j2jp-6gph). Items are grouped by a canonical key first and only items with the same key are
-    // compared with areEqual, so the result - including the pair of indexes that is reported - is the same as before.
-    keys = new Array(l);
-    groups = new Map();
-    for (i = 0; i < l; i++) {
-        key = canonicalKey(arr[i]);
-        if (key === null) {
-            return isUniqueArrayPairwise(arr, indexes); // a value that cannot be keyed (e.g. a function): original algorithm
-        }
-        keys[i] = key;
-        list = groups.get(key);
-        if (list) {
-            list.push(i);
-        } else {
-            groups.set(key, [i]);
-        }
-    }
-    for (i = 0; i < l; i++) {
-        list = groups.get(keys[i]);
-        if (list.length < 2) {
-            continue;
-        }
-        for (j = 0; j < list.length; j++) {
-            if (list[j] > i && exports.areEqual(arr[i], arr[list[j]])) {
-                if (indexes) { indexes.push(i, list[j]); }
-                return false;
-            }
-        }
-    }
-    return true;
-};
-
-/**
  * The original algorithm: compares every pair of items.
  *
  * @param {*[]} arr
@@ -263,6 +220,49 @@ var canonicalKey = function (root) {
             stack.pop();
         }
     }
+};
+
+/**
+ *
+ * @param {*[]} arr
+ * @param {number[]} [indexes]
+ *
+ * @returns {boolean}
+ */
+exports.isUniqueArray = function (arr, indexes) {
+    var i, j, l = arr.length, key, list, keys, groups;
+
+    // @datanimbus/z-schema-fixed: the original compared every pair of items, so the time grew with the square of the
+    // array size (GHSA-mcqj-j2jp-6gph). Items are grouped by a canonical key first and only items with the same key are
+    // compared with areEqual, so the result - including the pair of indexes that is reported - is the same as before.
+    keys = new Array(l);
+    groups = new Map();
+    for (i = 0; i < l; i++) {
+        key = canonicalKey(arr[i]);
+        if (key === null) {
+            return isUniqueArrayPairwise(arr, indexes); // a value that cannot be keyed (e.g. a function): original algorithm
+        }
+        keys[i] = key;
+        list = groups.get(key);
+        if (list) {
+            list.push(i);
+        } else {
+            groups.set(key, [i]);
+        }
+    }
+    for (i = 0; i < l; i++) {
+        list = groups.get(keys[i]);
+        if (list.length < 2) {
+            continue;
+        }
+        for (j = 0; j < list.length; j++) {
+            if (list[j] > i && exports.areEqual(arr[i], arr[list[j]])) {
+                if (indexes) { indexes.push(i, list[j]); }
+                return false;
+            }
+        }
+    }
+    return true;
 };
 
 /**
